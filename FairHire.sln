@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairHire.Domain", "FairHire.Domain\FairHire.Domain.csproj", "{197A38A9-5F80-4F2C-A88A-C25CB15A22B1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairHire.Application", "FairHire.Application\FairHire.Application.csproj", "{E0D80819-E683-41E3-86DF-BC6C44CA860C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairHire.Infrastructure", "FairHire.Infrastructure\FairHire.Infrastructure.csproj", "{C244D447-BE8E-4812-B9F8-EFF69190FF74}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairHire.API", "FairHire.API\FairHire.API.csproj", "{C3D1B8AA-E1FF-4D8C-8D57-EE6E9B2275C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FairHire.Tests", "FairHire.Tests\FairHire.Tests.csproj", "{92420E42-8CFC-4A9F-A1BB-61029F7A25FF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{197A38A9-5F80-4F2C-A88A-C25CB15A22B1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{197A38A9-5F80-4F2C-A88A-C25CB15A22B1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{197A38A9-5F80-4F2C-A88A-C25CB15A22B1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{197A38A9-5F80-4F2C-A88A-C25CB15A22B1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E0D80819-E683-41E3-86DF-BC6C44CA860C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E0D80819-E683-41E3-86DF-BC6C44CA860C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E0D80819-E683-41E3-86DF-BC6C44CA860C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E0D80819-E683-41E3-86DF-BC6C44CA860C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C244D447-BE8E-4812-B9F8-EFF69190FF74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C244D447-BE8E-4812-B9F8-EFF69190FF74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C244D447-BE8E-4812-B9F8-EFF69190FF74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C244D447-BE8E-4812-B9F8-EFF69190FF74}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3D1B8AA-E1FF-4D8C-8D57-EE6E9B2275C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3D1B8AA-E1FF-4D8C-8D57-EE6E9B2275C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3D1B8AA-E1FF-4D8C-8D57-EE6E9B2275C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3D1B8AA-E1FF-4D8C-8D57-EE6E9B2275C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92420E42-8CFC-4A9F-A1BB-61029F7A25FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92420E42-8CFC-4A9F-A1BB-61029F7A25FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92420E42-8CFC-4A9F-A1BB-61029F7A25FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92420E42-8CFC-4A9F-A1BB-61029F7A25FF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
