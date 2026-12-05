@@ -1,0 +1,59 @@
+# Sobe o ambiente completo: SQL Server + API + dados de demonstração.
+#   docker compose up --build
+# Swagger: http://localhost:8080/swagger
+# Login:   demo.admin@example.test / FairHire!Demo2026
+# Valores apenas para desenvolvimento. Não use em produção.
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: fairhire-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "FairHire!Sql2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - fairhire-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  api:
+    build: .
+    container_name: fairhire-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      # Development: liga o Swagger e aplica migrations + seed na inicialização
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__SeedOnStartup: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=FairHireDb;User Id=sa;Password=FairHire!Sql2026;TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Jwt__SecretKey: "dev-only-fairhire-jwt-signing-key-at-least-32-bytes"
+      Identity__DevelopmentAdmin__Email: "demo.admin@example.test"
+      Identity__DevelopmentAdmin__Password: "FairHire!Demo2026"
+      Identity__DevelopmentAdmin__DisplayName: "Demo Administrator"
+    ports:
+      - "8080:8080"
+    restart: on-failure
+
+  # Insere candidatos, perfis, candidaturas e autodeclarações de demonstração
+  # (a API não tem endpoints para criar esses registros). Roda uma vez e encerra.
+  demo-data:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: fairhire-demo-data
+    depends_on:
+      - api
+    environment:
+      MSSQL_SA_PASSWORD: "FairHire!Sql2026"
+    volumes:
+      - ./docker:/scripts:ro
+    entrypoint: ["/bin/bash", "-c", "tr -d '\\r' < /scripts/seed-demo.sh | bash"]
+    restart: "no"
+
+volumes:
+  fairhire-sqldata:
