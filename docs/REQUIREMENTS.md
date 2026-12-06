@@ -210,7 +210,7 @@ Consequence: blind screening and pipeline endpoints require an existing applicat
 
 ## Documentation deliverable
 
-Phase 07 adds this documentation set:
+The repository includes the following documentation:
 
 | Document | Purpose |
 | --- | --- |

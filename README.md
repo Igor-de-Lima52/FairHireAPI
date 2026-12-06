@@ -40,6 +40,14 @@ This repository is the backend only: ASP.NET Core 8, EF Core 8, SQL Server, ASP.
 
 Dependencies point inward: Domain has none; Application depends on Domain; Infrastructure depends on Application and Domain; API composes Application and Infrastructure. `ArchitectureTests` enforces this and checks that controllers do not expose sensitive domain entities.
 
+### Note on MVVM and RESTful APIs
+
+This project was implemented as a backend-only RESTful API using ASP.NET Core 8. The assignment did not require a front-end or client application, so MVVM was not applied to this solution.
+
+MVVM (Model-View-ViewModel) is a presentation pattern designed for user-interface applications (for example, WPF, MAUI, or web/mobile clients), where a View binds to a ViewModel. A RESTful API does not have a View layer or UI data binding. Instead, it exposes resources through HTTP endpoints and organizes responsibilities through controllers, request/response contracts (DTOs), services, and domain rules.
+
+For this backend scope, the project uses the layered architecture commonly adopted for ASP.NET Core 8 RESTful APIs (`API`, `Application`, `Domain`, and `Infrastructure`), which separates presentation, business logic, and infrastructure concerns appropriately. MVVM would make sense in a separate client consuming this API, but it is not applicable to the backend itself.
+
 ## Security model
 
 Roles: `Recruiter`, `HRManager`, `Auditor`, `Admin`.
@@ -151,7 +159,7 @@ Use Release on Windows workstations where Smart App Control blocks the Debug tes
 
 ## Project status
 
-Phase 07 adds this documentation set, endpoint and model XML documentation, and Swagger metadata. The API, database, security, and tests described here are implemented; the coverage and testing limitations above are real.
+The repository includes this documentation set, endpoint/model XML documentation, and Swagger metadata. The API, database, security, and tests described here are implemented; the coverage and testing limitations above are real.
 
 Known gaps:
 

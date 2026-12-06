@@ -30,7 +30,7 @@ Use Release. Debug test execution is blocked by Smart App Control on some Window
 
 ## Test inventory
 
-As of the Phase 07 verification run:
+As of the last recorded verification run:
 
 | Metric | Count |
 | --- | --- |
