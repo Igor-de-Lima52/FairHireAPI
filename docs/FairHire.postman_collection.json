@@ -1,0 +1,484 @@
+﻿{
+  "info": {
+    "name": "FairHire API",
+    "_postman_id": "8b6f4b7e-2b1d-4b8d-9f8a-fairhireapi0001",
+    "description": "FairHire API endpoints. Use Auth > Login to populate accessToken/refreshToken collection variables. Set jobId/applicationId manually (no create-job/application endpoints exist).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:7078" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "jobId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "applicationId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "criterionId", "value": "00000000-0000-0000-0000-000000000000" },
+    { "key": "userId", "value": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo.admin@example.test\",\n  \"password\": \"FairHire!Demo2026\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "Anonymous. Rate limited: 5/10 min per IP. Stores accessToken/refreshToken on success."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "if (j.accessToken) pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "if (j.refreshToken) pm.collectionVariables.set('refreshToken', j.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "auth", "refresh"] },
+            "description": "Anonymous. Rotates refresh token (single-use). Rate limited: 30/min per IP."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "if (j.accessToken) pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "if (j.refreshToken) pm.collectionVariables.set('refreshToken', j.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] },
+            "description": "Anonymous. Revokes refresh token; returns 204 even if unknown. Rate limited: 30/min per IP."
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"FairHire!Demo2026\",\n  \"newPassword\": \"FairHire!Demo2026New\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/change-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "change-password"] },
+            "description": "Authenticated. New password must satisfy policy (12+ chars, upper/lower/digit/non-alnum, 4 unique)."
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] },
+            "description": "Authenticated. Returns current user identity, roles, and active state."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (Admin)",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "isActive", "value": "true", "disabled": true },
+                { "key": "role", "value": "Admin", "disabled": true }
+              ]
+            },
+            "description": "Policy: UserManagement (Admin). Filters: search, isActive, role."
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recruiter@example.test\",\n  \"displayName\": \"Demo Recruiter\",\n  \"password\": \"FairHire!Demo2026\",\n  \"roles\": [\"Recruiter\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] },
+            "description": "Policy: UserManagement (Admin). Roles: Recruiter, HRManager, Auditor, Admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.id) pm.collectionVariables.set('userId', j.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}"] },
+            "description": "Policy: UserManagement (Admin)."
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Updated Display Name\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}"] },
+            "description": "Policy: UserManagement (Admin). Updates display name only."
+          }
+        },
+        {
+          "name": "Replace User Roles",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\"Recruiter\", \"HRManager\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/roles", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}", "roles"] },
+            "description": "Policy: UserManagement (Admin). Replaces roles and revokes user's refresh tokens. Cannot remove own/last active Admin role."
+          }
+        },
+        {
+          "name": "Update User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}", "status"] },
+            "description": "Policy: UserManagement (Admin). Deactivation revokes refresh tokens. Cannot deactivate self/last active Admin."
+          }
+        },
+        {
+          "name": "Reset User Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"FairHire!Reset2026\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/{{userId}}/reset-password", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{userId}}", "reset-password"] },
+            "description": "Policy: UserManagement (Admin). Resets password and revokes refresh tokens."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blind Screening",
+      "item": [
+        {
+          "name": "Create Blind Profile",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/blind-profiles", "host": ["{{baseUrl}}"], "path": ["api", "blind-profiles"] },
+            "description": "Policy: BlindScreeningEvaluate. Idempotent per application (201 new, 200 existing)."
+          }
+        },
+        {
+          "name": "Get Blind Profile By Application",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/blind-profiles/{{applicationId}}", "host": ["{{baseUrl}}"], "path": ["api", "blind-profiles", "{{applicationId}}"] },
+            "description": "Policy: BlindScreeningRead."
+          }
+        },
+        {
+          "name": "List Blind Profiles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/blind-profiles?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "blind-profiles"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "status", "value": "Pending", "disabled": true, "description": "Pending | InProgress | Completed" }
+              ]
+            },
+            "description": "Policy: BlindScreeningRead. Optional status filter."
+          }
+        },
+        {
+          "name": "Submit Evaluation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicalScore\": 8,\n  \"experienceScore\": 7,\n  \"problemSolvingScore\": 8,\n  \"communicationScore\": 7,\n  \"feedback\": \"Strong backend fundamentals and clear problem-solving approach.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/blind-profiles/{{applicationId}}/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "blind-profiles", "{{applicationId}}", "evaluations"] },
+            "description": "Policy: BlindScreeningEvaluate. Scores 0-10; feedback is optional and PII-redacted before storage."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Selection Pipeline",
+      "item": [
+        {
+          "name": "Advance Stage",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newStage\": \"Screening\",\n  \"reason\": \"Meets minimum requirements\",\n  \"notes\": \"Moved by demo run\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications/{{applicationId}}/stage", "host": ["{{baseUrl}}"], "path": ["api", "applications", "{{applicationId}}", "stage"] },
+            "description": "Policy: SelectionPipeline. newStage: Applied, Screening, Interview, Assessment, FinalReview, Hired, Rejected. Invalid transitions return 400."
+          }
+        },
+        {
+          "name": "Get Application History",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/applications/{{applicationId}}/history", "host": ["{{baseUrl}}"], "path": ["api", "applications", "{{applicationId}}", "history"] },
+            "description": "Policy: SelectionPipeline. Append-only stage history."
+          }
+        },
+        {
+          "name": "List Pipeline",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/pipeline?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pipeline"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "stage", "value": "Screening", "disabled": true },
+                { "key": "status", "value": "Active", "disabled": true, "description": "Active | Hired | Rejected | Withdrawn" },
+                { "key": "jobId", "value": "{{jobId}}", "disabled": true }
+              ]
+            },
+            "description": "Policy: PipelineMetrics. Optional stage/status/jobId filters."
+          }
+        },
+        {
+          "name": "Get Pipeline Metrics",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/pipeline/metrics", "host": ["{{baseUrl}}"], "path": ["api", "pipeline", "metrics"] },
+            "description": "Policy: PipelineMetrics. Aggregate conversion metrics."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Diversity Analytics",
+      "item": [
+        {
+          "name": "Get Diversity Funnel",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/diversity/funnel", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "diversity", "funnel"] },
+            "description": "Policy: DiversityAnalytics (HRManager, Auditor, Admin). Consent-only; groups < 5 suppressed."
+          }
+        },
+        {
+          "name": "Get Diversity Comparison",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/diversity/comparison", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "diversity", "comparison"] },
+            "description": "Policy: DiversityAnalytics."
+          }
+        },
+        {
+          "name": "Get Diversity Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/diversity/report?jobId={{jobId}}&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "diversity", "report"],
+              "query": [
+                { "key": "jobId", "value": "{{jobId}}", "description": "Required" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "stage", "value": "Screening", "disabled": true }
+              ]
+            },
+            "description": "Policy: DiversityAnalytics. jobId query is required."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fairness Audit",
+      "item": [
+        {
+          "name": "Create Criterion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"System Design\",\n  \"weight\": 10,\n  \"description\": \"Evaluates architecture and tradeoff reasoning.\",\n  \"isActive\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/criteria", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "criteria"] },
+            "description": "Policy: FairnessAuditWrite (HRManager, Admin). Active criteria weights should total 100%."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.id) pm.collectionVariables.set('criterionId', j.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Criteria",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/criteria", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "criteria"] },
+            "description": "Policy: FairnessAuditRead (HRManager, Auditor, Admin)."
+          }
+        },
+        {
+          "name": "Update Criterion",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"System Design\",\n  \"weight\": 15,\n  \"description\": \"Evaluates architecture, scalability, and tradeoff reasoning.\",\n  \"isActive\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/criteria/{{criterionId}}", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "criteria", "{{criterionId}}"] },
+            "description": "Policy: FairnessAuditWrite. Replaces the criterion fields."
+          }
+        },
+        {
+          "name": "Run Fairness Audit",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/fairness-audit", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "fairness-audit"] },
+            "description": "Policy: FairnessAuditRead. Returns heuristic string findings (not a persisted statistical audit)."
+          }
+        },
+        {
+          "name": "Get Disparities",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/disparities", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "disparities"] },
+            "description": "Policy: FairnessAuditRead. Heuristic disparity indicators."
+          }
+        },
+        {
+          "name": "Get Audit Logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/audit-logs?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "audit-logs"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "action", "value": "UserCreated", "disabled": true },
+                { "key": "entityName", "value": "UserAccount", "disabled": true },
+                { "key": "actorId", "value": "{{userId}}", "disabled": true },
+                { "key": "fromUtc", "value": "2026-01-01T00:00:00Z", "disabled": true },
+                { "key": "toUtc", "value": "2026-12-31T23:59:59Z", "disabled": true }
+              ]
+            },
+            "description": "Policy: AuditLogsRead (Auditor, Admin). Paged/filterable audit trail."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "description": "Anonymous health probe."
+          }
+        }
+      ]
+    }
+  ]
+}

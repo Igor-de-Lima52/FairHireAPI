@@ -24,7 +24,7 @@ public static class JwtConfiguration
 
         services.AddSingleton(settings);
         services.AddScoped<IAccessTokenIssuer, JwtTokenGenerator>();
-
+            
         services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

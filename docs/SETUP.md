@@ -116,7 +116,7 @@ $env:Database__SeedOnStartup = "true"
 dotnet run --project FairHire.API
 ```
 
-The seeder is idempotent for jobs: if any job exists, it does not insert sample jobs. It always ensures the four roles exist.
+The seeder is idempotent: it looks up jobs by title, criteria by job and name, candidates by e-mail, candidate profiles by candidate, and applications by candidate and job before inserting. It always ensures the four roles exist. On a fresh database it inserts two jobs, six criteria, seven demo candidates, seven candidate profiles, and seven applications (one per pipeline stage).
 
 Create a development Admin (all three values required):
 
@@ -128,7 +128,28 @@ dotnet user-secrets set "Identity:DevelopmentAdmin:DisplayName" "Development Adm
 
 The password must satisfy the Identity policy: at least 12 characters with upper, lower, digit, non-alphanumeric, and four unique characters. Do not enable development seeding in production.
 
-The job seeder does not create candidates, profiles, or applications. Use the SQL bootstrap in [DEMO.md](DEMO.md) if you need data for blind screening and pipeline demonstrations.
+The seeder creates jobs, criteria, candidates, candidate profiles, and applications, but not blind profiles, evaluations, or diversity surveys. Use the SQL bootstrap in [DEMO.md](DEMO.md) if you need the optional diversity surveys for reporting demonstrations.
+
+### Docker
+
+The repository ships a multi-stage `Dockerfile` and a `docker-compose.yml` with SQL Server 2022. Copy the example environment file and start the stack:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+The compose file sets `ASPNETCORE_ENVIRONMENT=Development` and `Database__SeedOnStartup=true`. On first start the API waits for the database healthcheck, applies migrations, creates the roles and admin, and seeds jobs, criteria, candidates, and applications. Data is stored in the `fairhire-sql-data` volume.
+
+| Item | Default |
+| --- | --- |
+| API | `http://localhost:8080` |
+| Swagger UI | `http://localhost:8080/swagger` |
+| SQL Server | `localhost:1434` (`MSSQL_HOST_PORT`) |
+| Admin e-mail | `admin@fairhire.test` |
+| Admin password | `FairHire!Admin2026` |
+
+Change these values in `.env` before starting. Remove the volume with `docker compose down -v` to recreate the database from scratch.
 
 ## Run the API
 

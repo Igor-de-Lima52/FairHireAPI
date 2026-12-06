@@ -9,6 +9,7 @@ This repository is the backend only: ASP.NET Core 8, EF Core 8, SQL Server, ASP.
 | Document | Contents |
 | --- | --- |
 | [docs/API.md](docs/API.md) | Full endpoint reference, payloads, status codes, enums, policies. |
+| [docs/FairHire.postman_collection.json](docs/FairHire.postman_collection.json) | Postman collection covering every endpoint (import into Postman). |
 | [docs/DATABASE.md](docs/DATABASE.md) | Schemas, tables, keys, indexes, constraints, migrations, seeding. |
 | [docs/SETUP.md](docs/SETUP.md) | Prerequisites, configuration, database setup, run, troubleshooting. |
 | [docs/SECURITY.md](docs/SECURITY.md) | Authentication, authorization, rate limits, headers, privacy, limitations. |
@@ -116,9 +117,26 @@ dotnet run --project FairHire.API --launch-profile https
 - Swagger UI (Development only): `https://localhost:7078/swagger`
 - Health: `/health`
 
-Development seeding is opt-in. Set `Database:SeedOnStartup=true` to apply migrations, insert two sample jobs and six weighted criteria, create roles, and optionally create a development Admin from `Identity:DevelopmentAdmin:*`. The seeder does not create candidates or applications.
+Development seeding is opt-in. Set `Database:SeedOnStartup=true` to apply migrations, insert two sample jobs and six weighted criteria, create seven demo candidates, candidate profiles, and applications, create roles, and optionally create a development Admin from `Identity:DevelopmentAdmin:*`. The seeding is idempotent and backfills missing rows on later runs.
+
+The repository includes `Dockerfile` and `docker-compose.yml` for a full local stack (API + SQL Server). The first `docker compose up --build` starts SQL Server, applies migrations, creates the admin, jobs, candidates, and applications automatically. See [Docker](#docker).
 
 Full setup, secrets, seeding, migration, and troubleshooting steps: [docs/SETUP.md](docs/SETUP.md). A runnable demo with sample data: [docs/DEMO.md](docs/DEMO.md).
+
+## Docker
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+- API: `http://localhost:8080`
+- Swagger UI: `http://localhost:8080/swagger`
+- Health: `http://localhost:8080/health`
+- SQL Server: `localhost:1434` (host port configurable with `MSSQL_HOST_PORT`; avoids clashing with a local instance on 1433)
+- Default admin: `admin@fairhire.test` / `FairHire!Admin2026` (override through `.env`).
+- On first start the container seeds 2 jobs, 6 criteria, 7 candidates, 7 candidate profiles, 7 applications, roles, and the admin.
+- Reset all data with `docker compose down -v`.
 
 ## Tests
 
@@ -127,7 +145,7 @@ dotnet build FairHire.sln -c Release --nologo
 dotnet test FairHire.sln -c Release --nologo
 ```
 
-The suite contains 191 facts, 15 theory declarations, 93 inline rows, and 284 executable cases. Last recorded Release coverage was approximately 50.4% line and 50.0% branch. No coverage threshold is enforced.
+The suite contains 193 facts, 15 theory declarations, 93 inline rows, and 286 executable cases. Last recorded Release coverage was approximately 50.4% line and 50.0% branch. No coverage threshold is enforced.
 
 Use Release on Windows workstations where Smart App Control blocks the Debug test assembly with `0x800711C7`. Integration tests use the EF InMemory provider and do not require SQL Server; relational constraints and migrations are not exercised against a real database. Details: [docs/TESTING.md](docs/TESTING.md).
 

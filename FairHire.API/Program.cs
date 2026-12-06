@@ -16,11 +16,11 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Databas
     var dbContext = scope.ServiceProvider.GetRequiredService<FairHireDbContext>();
 
     await dbContext.Database.MigrateAsync();
-    await DatabaseSeeder.SeedAsync(dbContext);
     await IdentitySeeder.SeedAsync(
         app.Services,
         app.Configuration,
         seedDevelopmentAdmin: true);
+    await DatabaseSeeder.SeedAsync(dbContext);
 }
 
 app.UseApiPipeline();

@@ -1,0 +1,14 @@
+**/bin
+**/obj
+**/TestResults
+**/.vs
+**/.vscode
+**/.git
+**/*.user
+**/*.suo
+**/*.userosscache
+.env
+Dockerfile
+docker-compose*.yml
+docs
+README.md

@@ -34,10 +34,10 @@ As of the Phase 07 verification run:
 
 | Metric | Count |
 | --- | --- |
-| `[Fact]` | 191 |
+| `[Fact]` | 193 |
 | `[Theory]` | 15 |
 | `[InlineData]` | 93 |
-| Executable cases | 284 |
+| Executable cases | 286 |
 
 All theories use `[InlineData]`, so executable cases equal facts plus inline rows.
 
@@ -51,9 +51,9 @@ All theories use `[InlineData]`, so executable cases equal facts plus inline row
 | Architecture | `Architecture/ArchitectureTests.cs` | 7 | 0 | 0 | 7 |
 | Controllers | `Controllers/*` | 29 | 0 | 0 | 29 |
 | Domain | `Domain/*` | 31 | 2 | 5 | 36 |
-| Infrastructure | `Infrastructure/*` | 12 | 6 | 65 | 77 |
+| Infrastructure | `Infrastructure/*` | 14 | 6 | 65 | 79 |
 | Integration | `Integration/*` | 13 | 0 | 0 | 13 |
-| **Total** |  | **191** | **15** | **93** | **284** |
+| **Total** |  | **193** | **15** | **93** | **286** |
 
 ## What is covered
 

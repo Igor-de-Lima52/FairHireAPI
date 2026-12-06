@@ -441,12 +441,15 @@ Seeding is disabled by default. It runs only when `ASPNETCORE_ENVIRONMENT=Develo
 On startup:
 
 1. `Database.MigrateAsync()` applies pending migrations.
-2. `DatabaseSeeder.SeedAsync` returns immediately if any job exists; otherwise it inserts two jobs and six weighted criteria:
-   - `Backend Engineer` (`Open`): Technical depth 40, Problem solving 30, Communication 30.
-   - `Data Analyst` (`Draft`): SQL and data modeling 40, Statistical reasoning 35, Privacy awareness 25.
-3. `IdentitySeeder.SeedAsync` always ensures the four roles exist. It creates a development Admin only when all three `Identity:DevelopmentAdmin:*` values are configured.
+2. `IdentitySeeder.SeedAsync` ensures the four roles exist and creates a development Admin when all three `Identity:DevelopmentAdmin:*` values are configured.
+3. `DatabaseSeeder.SeedAsync` upserts by natural key:
+   - Two jobs and six weighted criteria:
+     - `Backend Engineer` (`Open`): Technical depth 40, Problem solving 30, Communication 30.
+     - `Data Analyst` (`Draft`): SQL and data modeling 40, Statistical reasoning 35, Privacy awareness 25.
+   - Seven demo candidates (`demo.candidate@example.test`, `demo.candidate2@example.test`, ...).
+   - Seven applications for `Backend Engineer`, one per pipeline stage: `Applied`, `Screening`, `Interview`, `Assessment`, `FinalReview`, `Hired`, `Rejected`.
 
-The seeder does not insert candidates, candidate profiles, applications, demographic surveys, or hardcoded credentials. Job ids are random GUIDs. See [DEMO.md](DEMO.md) for a SQL bootstrap that adds a candidate and application for local testing.
+The seed is idempotent: jobs are matched by title, criteria by job and name, candidates by e-mail, candidate profiles by candidate, and applications by candidate and job. Re-running it does not duplicate rows and backfills any missing seeded data. It inserts candidate profiles with skills, certifications, and languages, but not blind profiles, evaluations, or diversity surveys. See [DEMO.md](DEMO.md) for the remaining demo bootstrap.
 
 ## Delete behavior summary
 

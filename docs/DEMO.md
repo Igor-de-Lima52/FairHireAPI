@@ -2,7 +2,7 @@
 
 This walkthrough exercises authentication, blind screening, evaluation, pipeline movement, fairness criteria, diversity analytics, and audit logs against a local SQL Server database.
 
-The seeded database contains two jobs and six criteria, but no candidates or applications. There is no HTTP endpoint to create them, so this demo bootstraps one candidate/application with SQL and optionally ten more for diversity reporting.
+The seeded database contains two jobs, six criteria, seven candidates, seven candidate profiles, and seven applications across the pipeline stages, but no blind profiles, evaluations, or diversity surveys. There is no HTTP endpoint to create profiles or surveys, so this demo creates blind profiles through the API and optionally adds ten more candidates with SQL for diversity reporting.
 
 ## What you need
 
@@ -32,15 +32,15 @@ $env:Database__SeedOnStartup = "true"
 dotnet run --project FairHire.API --launch-profile https
 ```
 
-On startup the API applies migrations, inserts the two sample jobs and six criteria, creates the four roles, and creates the demo Admin. Leave the API running.
+On startup the API applies migrations, creates the four roles and the demo Admin, and inserts the two sample jobs, six criteria, seven candidates, seven candidate profiles, and seven applications. Leave the API running.
 
 Swagger UI: `https://localhost:7078/swagger`
 
 The seeding is idempotent. On later runs it will not duplicate jobs or criteria.
 
-## 3. Bootstrap a candidate and application
+## 3. Add optional diversity surveys
 
-Save the following as `$env:TEMP\fairhire-demo-data.sql` and run it against `FairHireDb`. It is safe to run more than once.
+Candidate profiles are already seeded for all demo candidates. Save the following as `$env:TEMP\fairhire-demo-data.sql` and run it against `FairHireDb` to add the optional diversity candidates and surveys. The script also backfills the main candidate profile if it is missing, and it is safe to run more than once.
 
 ```sql
 DECLARE @JobId uniqueidentifier;
@@ -628,7 +628,7 @@ Then rerun step 2 with `Database__SeedOnStartup=true` to reseed jobs, criteria, 
 | `401 invalid_credentials` | Wrong email/password, inactive user, or lockout. | Use the configured dev Admin; wait 15 minutes if locked out. |
 | `401` on refresh | Token already rotated, revoked, or expired. | Log in again. |
 | `403` on diversity or audit logs | Role lacks the policy. | Use the dev Admin or an Auditor for audit logs. |
-| `404` on blind profile creation | Application id is wrong or was not bootstrapped. | Rerun the SQL block and use the new `applicationId`. |
+| `404` on blind profile creation | `applicationId` is wrong, or the application/candidate profile was not seeded. | Re-run step 2 with `Database__SeedOnStartup=true`, then use an `applicationId` from `GET /api/pipeline` (not a `jobId` or `candidateId`). |
 | `400` with `jobId is required` | Missing query parameter. | Add `?jobId=<guid>` to `/api/diversity/report`. |
 | Empty diversity output | Fewer than 5 consenting applications in a stage/group or consent missing. | Run the optional ten-candidate block; confirm `ConsentRecorded = 1`. |
 | `429` | Rate limit exceeded. | Wait for `Retry-After`; login allows 5 per 10 minutes per IP. |
